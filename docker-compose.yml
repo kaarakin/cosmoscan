@@ -1,0 +1,100 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: kosmoskan-postgres
+    environment:
+      POSTGRES_USER: kosmoskan
+      POSTGRES_PASSWORD: kosmoskan_pass
+      POSTGRES_DB: kosmoskan
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kosmoskan"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - kosmoskan-net
+
+  file-storing-service:
+    build: ./file-storing-service
+    container_name: kosmoskan-file-storing
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/kosmoskan
+      SPRING_DATASOURCE_USERNAME: kosmoskan
+      SPRING_DATASOURCE_PASSWORD: kosmoskan_pass
+      FILE_STORAGE_PATH: /app/uploads
+      SERVER_PORT: 8081
+    ports:
+      - "8081:8081"
+    volumes:
+      - file_storage:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - kosmoskan-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8081/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  file-analysis-service:
+    build: ./file-analysis-service
+    container_name: kosmoskan-file-analysis
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/kosmoskan
+      SPRING_DATASOURCE_USERNAME: kosmoskan
+      SPRING_DATASOURCE_PASSWORD: kosmoskan_pass
+      FILE_STORING_SERVICE_URL: http://file-storing-service:8081
+      REPORT_STORAGE_PATH: /app/reports
+      SERVER_PORT: 8082
+    ports:
+      - "8082:8082"
+    volumes:
+      - file_storage:/app/uploads:ro
+      - report_storage:/app/reports
+    depends_on:
+      postgres:
+        condition: service_healthy
+      file-storing-service:
+        condition: service_healthy
+    networks:
+      - kosmoskan-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8082/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: kosmoskan-api-gateway
+    environment:
+      FILE_STORING_SERVICE_URL: http://file-storing-service:8081
+      FILE_ANALYSIS_SERVICE_URL: http://file-analysis-service:8082
+      SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      file-storing-service:
+        condition: service_healthy
+      file-analysis-service:
+        condition: service_healthy
+    networks:
+      - kosmoskan-net
+
+volumes:
+  postgres_data:
+  file_storage:
+  report_storage:
+
+networks:
+  kosmoskan-net:
+    driver: bridge
