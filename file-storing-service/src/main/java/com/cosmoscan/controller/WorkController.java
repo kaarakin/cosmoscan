@@ -1,8 +1,8 @@
-package com.kosmoskan.controller;
+package com.cosmoscan.controller;
 
-import com.kosmoskan.dto.WorkDto;
-import com.kosmoskan.entity.Work;
-import com.kosmoskan.service.WorkService;
+import com.cosmoscan.dto.WorkDto;
+import com.cosmoscan.entity.Work;
+import com.cosmoscan.service.WorkService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;

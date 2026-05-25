@@ -1,6 +1,6 @@
-package com.kosmoskan.repository;
+package com.cosmoscan.repository;
 
-import com.kosmoskan.entity.Work;
+import com.cosmoscan.entity.Work;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

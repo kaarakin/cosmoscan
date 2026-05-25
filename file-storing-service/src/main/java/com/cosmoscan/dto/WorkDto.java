@@ -1,6 +1,6 @@
-package com.kosmoskan.dto;
+package com.cosmoscan.dto;
 
-import com.kosmoskan.entity.Work;
+import com.cosmoscan.entity.Work;
 import lombok.*;
 
 import java.time.OffsetDateTime;

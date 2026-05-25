@@ -1,4 +1,4 @@
-package com.kosmoskan;
+package com.cosmoscan;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

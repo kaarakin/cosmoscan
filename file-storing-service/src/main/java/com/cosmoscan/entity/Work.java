@@ -1,4 +1,4 @@
-package com.kosmoskan.entity;
+package com.cosmoscan.entity;
 
 import jakarta.persistence.*;
 import lombok.*;

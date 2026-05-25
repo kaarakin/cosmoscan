@@ -1,4 +1,4 @@
-package com.kosmoskan.exception;
+package com.cosmoscan.exception;
 
 public class WorkNotFoundException extends RuntimeException {
     public WorkNotFoundException(Long id) {
