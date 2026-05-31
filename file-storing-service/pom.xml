@@ -12,11 +12,11 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.cosmoscan</groupId>
+    <groupId>com.kosmoskan</groupId>
     <artifactId>file-storing-service</artifactId>
     <version>1.0.0</version>
     <name>file-storing-service</name>
-    <description>Cosmoscan File Storing Microservice</description>
+    <description>KosmoSkan File Storing Microservice</description>
 
     <properties>
         <java.version>17</java.version>

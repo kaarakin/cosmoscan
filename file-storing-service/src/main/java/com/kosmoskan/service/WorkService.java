@@ -1,9 +1,9 @@
-package com.cosmoscan.service;
+package com.kosmoskan.service;
 
-import com.cosmoscan.dto.WorkDto;
-import com.cosmoscan.entity.Work;
-import com.cosmoscan.exception.WorkNotFoundException;
-import com.cosmoscan.repository.WorkRepository;
+import com.kosmoskan.dto.WorkDto;
+import com.kosmoskan.entity.Work;
+import com.kosmoskan.exception.WorkNotFoundException;
+import com.kosmoskan.repository.WorkRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
