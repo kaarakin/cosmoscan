@@ -1,0 +1,364 @@
+{
+  "info": {
+    "name": "KosmoSkan API",
+    "_postman_id": "kosmoskan-collection-v1",
+    "description": "Full API collection for KosmoSkan student work submission system.\n\nBase URL: http://localhost:8080\n\nServices:\n- API Gateway :8080\n- File Storing Service :8081\n- File Analysis Service :8082",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gateway_url", "value": "http://localhost:8080" },
+    { "key": "storing_url", "value": "http://localhost:8081" },
+    { "key": "analysis_url", "value": "http://localhost:8082" },
+    { "key": "work_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "🌐 API Gateway",
+      "item": [
+        {
+          "name": "Upload Student Work (main flow)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Has workId', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.id).to.be.a('number');",
+                  "  pm.collectionVariables.set('work_id', json.id);",
+                  "});",
+                  "pm.test('Has report', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.report).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "studentName", "value": "Иванов Иван Иванович", "type": "text" },
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            },
+            "url": { "raw": "{{gateway_url}}/api/works", "host": ["{{gateway_url}}"], "path": ["api", "works"] }
+          }
+        },
+        {
+          "name": "Get All Works",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response is array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{gateway_url}}/api/works", "host": ["{{gateway_url}}"], "path": ["api", "works"] }
+          }
+        },
+        {
+          "name": "Search Works by Student Name",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gateway_url}}/api/works?studentName=Иванов",
+              "host": ["{{gateway_url}}"],
+              "path": ["api", "works"],
+              "query": [{ "key": "studentName", "value": "Иванов" }]
+            }
+          }
+        },
+        {
+          "name": "Get Work by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Has studentName', () => pm.expect(pm.response.json().studentName).to.exist);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{gateway_url}}/api/works/{{work_id}}", "host": ["{{gateway_url}}"], "path": ["api", "works", "{{work_id}}"] }
+          }
+        },
+        {
+          "name": "Get Reports for Work",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Array of reports', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{gateway_url}}/api/works/{{work_id}}/reports", "host": ["{{gateway_url}}"], "path": ["api", "works", "{{work_id}}", "reports"] }
+          }
+        },
+        {
+          "name": "Get Latest Report for Work",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{gateway_url}}/api/works/{{work_id}}/reports/latest", "host": ["{{gateway_url}}"], "path": ["api", "works", "{{work_id}}", "reports", "latest"] }
+          }
+        },
+        {
+          "name": "Get All Reports (Teacher Dashboard)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{gateway_url}}/api/reports", "host": ["{{gateway_url}}"], "path": ["api", "reports"] }
+          }
+        },
+        {
+          "name": "Aggregate Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Gateway is UP', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.gateway).to.equal('UP');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{gateway_url}}/api/health", "host": ["{{gateway_url}}"], "path": ["api", "health"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📦 File Storing Service (direct)",
+      "item": [
+        {
+          "name": "Upload Work (direct)",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "studentName", "value": "Петров Пётр", "type": "text" },
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            },
+            "url": { "raw": "{{storing_url}}/api/works", "host": ["{{storing_url}}"], "path": ["api", "works"] }
+          }
+        },
+        {
+          "name": "List All Works (direct)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{storing_url}}/api/works", "host": ["{{storing_url}}"], "path": ["api", "works"] }
+          }
+        },
+        {
+          "name": "Get Work by ID (direct)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{storing_url}}/api/works/{{work_id}}", "host": ["{{storing_url}}"], "path": ["api", "works", "{{work_id}}"] }
+          }
+        },
+        {
+          "name": "Download Work File",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{storing_url}}/api/works/{{work_id}}/download", "host": ["{{storing_url}}"], "path": ["api", "works", "{{work_id}}", "download"] }
+          }
+        },
+        {
+          "name": "Update Work Status (internal)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\": \"ACCEPTED\"}" },
+            "url": { "raw": "{{storing_url}}/api/works/{{work_id}}/status", "host": ["{{storing_url}}"], "path": ["api", "works", "{{work_id}}", "status"] }
+          }
+        },
+        {
+          "name": "Delete Work",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{storing_url}}/api/works/{{work_id}}", "host": ["{{storing_url}}"], "path": ["api", "works", "{{work_id}}"] }
+          }
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{storing_url}}/actuator/health", "host": ["{{storing_url}}"], "path": ["actuator", "health"] }
+          }
+        },
+        {
+          "name": "Swagger UI",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{storing_url}}/swagger-ui.html", "host": ["{{storing_url}}"], "path": ["swagger-ui.html"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔬 File Analysis Service (direct)",
+      "item": [
+        {
+          "name": "Trigger Analysis (internal)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workId\": 1,\n  \"filePath\": \"/app/uploads/essay.pdf\",\n  \"fileSize\": 512000,\n  \"fileName\": \"essay.pdf\"\n}"
+            },
+            "url": { "raw": "{{analysis_url}}/api/analyse", "host": ["{{analysis_url}}"], "path": ["api", "analyse"] }
+          }
+        },
+        {
+          "name": "Get Reports for Work (direct)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{analysis_url}}/api/works/{{work_id}}/reports", "host": ["{{analysis_url}}"], "path": ["api", "works", "{{work_id}}", "reports"] }
+          }
+        },
+        {
+          "name": "Get Latest Report (direct)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{analysis_url}}/api/works/{{work_id}}/reports/latest", "host": ["{{analysis_url}}"], "path": ["api", "works", "{{work_id}}", "reports", "latest"] }
+          }
+        },
+        {
+          "name": "Get All Reports (direct)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{analysis_url}}/api/reports", "host": ["{{analysis_url}}"], "path": ["api", "reports"] }
+          }
+        },
+        {
+          "name": "Get Word Cloud Image",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{analysis_url}}/api/wordcloud/{{work_id}}", "host": ["{{analysis_url}}"], "path": ["api", "wordcloud", "{{work_id}}"] }
+          }
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{analysis_url}}/actuator/health", "host": ["{{analysis_url}}"], "path": ["actuator", "health"] }
+          }
+        },
+        {
+          "name": "Swagger UI",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{analysis_url}}/swagger-ui.html", "host": ["{{analysis_url}}"], "path": ["swagger-ui.html"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "❌ Error Scenarios",
+      "item": [
+        {
+          "name": "Upload - Missing Student Name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "studentName", "value": "", "type": "text" },
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            },
+            "url": { "raw": "{{gateway_url}}/api/works", "host": ["{{gateway_url}}"], "path": ["api", "works"] }
+          }
+        },
+        {
+          "name": "Get Non-Existent Work",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{gateway_url}}/api/works/999999", "host": ["{{gateway_url}}"], "path": ["api", "works", "999999"] }
+          }
+        },
+        {
+          "name": "Analyse ZIP file (forbidden format)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Status is NEEDS_REVISION', () => {",
+                  "  pm.expect(pm.response.json().report.status).to.equal('NEEDS_REVISION');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "studentName", "value": "Студент Тестовый", "type": "text" },
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            },
+            "url": { "raw": "{{gateway_url}}/api/works", "host": ["{{gateway_url}}"], "path": ["api", "works"] }
+          }
+        }
+      ]
+    }
+  ]
+}
