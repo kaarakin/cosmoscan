@@ -1,0 +1,30 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+
+file:
+  storing:
+    service:
+      url: http://localhost:8081
+  storage:
+    path: ${java.io.tmpdir}/kosmoskan-test-uploads
+  report:
+    path: ${java.io.tmpdir}/kosmoskan-test-reports
+
+analysis:
+  max-file-size-bytes: 1048576
+  allowed-extensions:
+    - pdf
+    - docx
+    - txt

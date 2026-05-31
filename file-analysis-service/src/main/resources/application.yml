@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: file-analysis-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/kosmoskan}
+    username: ${SPRING_DATASOURCE_USERNAME:kosmoskan}
+    password: ${SPRING_DATASOURCE_PASSWORD:kosmoskan_pass}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: false
+  flyway:
+    enabled: false
+
+server:
+  port: ${SERVER_PORT:8082}
+
+file:
+  storing:
+    service:
+      url: ${FILE_STORING_SERVICE_URL:http://localhost:8081}
+  storage:
+    path: ${FILE_STORAGE_PATH:./uploads}
+  report:
+    path: ${REPORT_STORAGE_PATH:./reports}
+
+analysis:
+  max-file-size-bytes: 1048576  # 1 MB
+  allowed-extensions:
+    - pdf
+    - docx
+    - txt
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
